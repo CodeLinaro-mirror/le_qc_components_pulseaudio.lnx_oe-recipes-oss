@@ -14,7 +14,7 @@ SRC_URI = "file://external/pulseaudio/ \
            file://99-pasthru_adsp.rules \
            "
 SRC_URI:append = " ${@bb.utils.contains('BASEMACHINE', 'qcm4325-mtp', 'file://system-qcm2290-mtp.pa', 'file://system-${BASEMACHINE}.pa', d)}"
-AR_PULSEAUDIO_SERVICE_MACHINES = "kalama pineapple sun qcm2290-mtp qcm4325-mtp kera sdmsteppe alor vienna qrbx210"
+AR_PULSEAUDIO_SERVICE_MACHINES = "kalama pineapple sun qcm2290-mtp qcm4325-mtp kera sdmsteppe alor vienna qrbx210 pebble"
 SRC_URI:append = " ${@bb.utils.contains_any('BASEMACHINE', d.getVar('AR_PULSEAUDIO_SERVICE_MACHINES'), 'file://ar-pulseaudio.service', '', d)}"
 
 S = "${WORKDIR}/external/pulseaudio"
@@ -38,7 +38,7 @@ do_install:append() {
             ;;
     esac
     case "${BASEMACHINE}" in
-        "kalama"|"pineapple"|"sun"|"kera"|"alor"|"vienna"|"qrbx210")
+        "kalama"|"pineapple"|"sun"|"kera"|"alor"|"vienna"|"qrbx210"|"pebble")
             install -m 0644 ${WORKDIR}/system-${BASEMACHINE}.pa ${D}${sysconfdir}/pulse/system.pa
             install -m 0644 ${WORKDIR}/ar-pulseaudio.service ${D}${systemd_system_unitdir}/pulseaudio.service
             ;;
@@ -65,6 +65,7 @@ do_install:append() {
             install -m 0644 ${WORKDIR}/ar-pulseaudio.service ${D}${systemd_system_unitdir}/pulseaudio.service
             echo "Modifying: ${D}${systemd_system_unitdir}/pulseaudio.service"
             sed -i 's|exit 0;|sleep 5; exit 0;|' ${D}${systemd_system_unitdir}/pulseaudio.service
+            sed -i '/^StateDirectory=pulse/a CPUAffinity=0 1' ${D}${systemd_system_unitdir}/pulseaudio.service
             ;;
     esac
 
@@ -181,6 +182,7 @@ EXTRA_OEMESON:append:kera = " -Dwith-qal=${STAGING_INCDIR}/pal"
 EXTRA_OEMESON:append:kera = " -Dwith-refactored-pal=true"
 EXTRA_OEMESON:append:kera = " -Denable-pal-service=yes"
 EXTRA_OEMESON:append:kera = " -Dwith-qal-sourcetrack=true"
+EXTRA_OEMESON:append:kera = " -Denable-timestamp=true"
 RDEPENDS:pulseaudio-server:append:kera = " pulseaudio-module-qal-card"
 RDEPENDS:pulseaudio-server:append:kera = " pulseaudio-module-dbus-protocol"
 GROUPADD_PARAM:pulseaudio-server:remove:kera = "-g 5020 pulse"
@@ -216,6 +218,8 @@ EXTRA_OEMESON:append:vienna = " -Dwith-refactored-pal=true"
 EXTRA_OEMESON:append:vienna = " -Denable-acd=true"
 EXTRA_OEMESON:append:vienna = " -Denable-hist-cap=true"
 EXTRA_OEMESON:append:vienna = " -Denable-cshm=true"
+EXTRA_OEMESON:append:vienna = " -Denable-ssr-recovery=true"
+EXTRA_OEMESON:append:vienna = " -Denable-jack-external-set-param-async=false"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-qal-card"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-dbus-protocol"
 GROUPADD_PARAM:pulseaudio-server:remove:vienna = "-g 5020 pulse"
@@ -232,6 +236,15 @@ EXTRA_OEMESON:append:qrbx210 = " -Denable-pal-service=yes"
 RDEPENDS:pulseaudio-server:append:qrbx210 = " pulseaudio-module-qal-card"
 RDEPENDS:pulseaudio-server:append:qrbx210 = " pulseaudio-module-dbus-protocol"
 GROUPADD_PARAM:pulseaudio-server:remove:qrbx210 = "-g 5020 pulse"
+
+# Build the qal module on pebble
+DEPENDS:append:pebble = " pal"
+EXTRA_OEMESON:append:pebble = " -Dwith-qal=${STAGING_INCDIR}/pal"
+EXTRA_OEMESON:append:pebble = " -Denable-pal-service=no"
+EXTRA_OEMESON:append:pebble = " -Dwith-refactored-pal=true"
+RDEPENDS:pulseaudio-server:append:pebble = " pulseaudio-module-qal-card"
+RDEPENDS:pulseaudio-server:append:pebble = " pulseaudio-module-dbus-protocol"
+GROUPADD_PARAM:pulseaudio-server:remove:pebble = "-g 5020 pulse"
 
 FILES:${PN}-module-qahw-card += "${datadir}/pulseaudio/qahw"
 FILES:${PN}-module-qal-card += "${datadir}/pulseaudio/qal"
