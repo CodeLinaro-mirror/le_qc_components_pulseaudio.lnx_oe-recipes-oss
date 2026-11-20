@@ -226,6 +226,7 @@ GROUPADD_PARAM:pulseaudio-server:remove:vienna = "-g 5020 pulse"
 
 # Build the qal voiceui card on vienna
 EXTRA_OEMESON:append:vienna = " -Dwith-qal-voiceui=${STAGING_INCDIR}/pal"
+EXTRA_OEMESON:append:vienna = " -Denable-ssr-event=true"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-qal-voiceui-card"
 
 # Build the qal module on qrbx210
