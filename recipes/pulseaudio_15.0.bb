@@ -219,12 +219,14 @@ EXTRA_OEMESON:append:vienna = " -Denable-acd=true"
 EXTRA_OEMESON:append:vienna = " -Denable-hist-cap=true"
 EXTRA_OEMESON:append:vienna = " -Denable-cshm=true"
 EXTRA_OEMESON:append:vienna = " -Denable-ssr-recovery=true"
+EXTRA_OEMESON:append:vienna = " -Denable-jack-external-set-param-async=false"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-qal-card"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-dbus-protocol"
 GROUPADD_PARAM:pulseaudio-server:remove:vienna = "-g 5020 pulse"
 
 # Build the qal voiceui card on vienna
 EXTRA_OEMESON:append:vienna = " -Dwith-qal-voiceui=${STAGING_INCDIR}/pal"
+EXTRA_OEMESON:append:vienna = " -Denable-ssr-event=true"
 RDEPENDS:pulseaudio-server:append:vienna = " pulseaudio-module-qal-voiceui-card"
 
 # Build the qal module on qrbx210
